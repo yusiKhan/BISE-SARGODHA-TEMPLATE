@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Optional user profile and notification preferences for BISE Sargodha Connect.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in user."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display or full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Optional Pakistani mobile number."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "ur"],
+          "description": "Preferred UI language code (en or ur)."
+        },
+        "notifyResults": {
+          "type": "boolean",
+          "description": "Receive result announcements."
+        },
+        "notifyAdmissions": {
+          "type": "boolean",
+          "description": "Receive admission schedule notifications."
+        },
+        "notifyDateSheets": {
+          "type": "boolean",
+          "description": "Receive date sheet updates."
+        },
+        "notifyRollSlips": {
+          "type": "boolean",
+          "description": "Receive roll number slip notifications."
+        },
+        "notifyPressReleases": {
+          "type": "boolean",
+          "description": "Receive official press releases."
+        },
+        "notifyTenders": {
+          "type": "boolean",
+          "description": "Receive tender notices."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "email",
+        "preferredLanguage",
+        "notifyResults",
+        "notifyAdmissions",
+        "notifyDateSheets",
+        "notifyRollSlips",
+        "notifyPressReleases",
+        "notifyTenders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedNotice": {
+      "title": "SavedNotice",
+      "description": "A bookmarked official BISE Sargodha notice synced to the user's cloud profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "noticeId": {
+          "type": "string",
+          "description": "Stable notice identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Notice title."
+        },
+        "category": {
+          "type": "string",
+          "description": "Notice category."
+        },
+        "publishedDate": {
+          "type": "string",
+          "description": "Publication date string."
+        },
+        "pdfUrl": {
+          "type": "string",
+          "description": "Optional official PDF or announcement URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "noticeId",
+        "title",
+        "category",
+        "publishedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedApplicationRef": {
+      "title": "SavedApplicationRef",
+      "description": "A user-saved board application or form reference number for quick portal tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "applicationNumber": {
+          "type": "string",
+          "description": "Official form or application number."
+        },
+        "serviceType": {
+          "type": "string",
+          "description": "Service category such as Verification, Migration, or Rechecking."
+        },
+        "candidateName": {
+          "type": "string",
+          "description": "Optional student/applicant label."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal reminder note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "applicationNumber",
+        "serviceType",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile and notification preferences isolated by Auth UID."
+    },
+    "/users/{userId}/savedNotices/{noticeId}": {
+      "schema": {
+        "$ref": "#/entities/SavedNotice"
+      },
+      "description": "Bookmarked official notices owned by the signed-in user."
+    },
+    "/users/{userId}/savedApplications/{appRefId}": {
+      "schema": {
+        "$ref": "#/entities/SavedApplicationRef"
+      },
+      "description": "Saved application reference numbers owned by the signed-in user."
+    }
+  }
+}

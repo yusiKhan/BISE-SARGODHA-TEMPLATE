@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">BISE Sargodha Connect</string>
+    <string name="board_full_title">BOARD OF INTERMEDIATE &amp; SECONDARY EDUCATION SARGODHA</string>
+    <string name="board_short_title">BISE Sargodha</string>
+    <string name="board_address">Near 49-Tail, Faisalabad Road, Sargodha, Punjab, Pakistan</string>
+    <string name="board_phone">048-3250041-42</string>
+    <string name="board_email">it.bise@gmail.com</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_results">Results</string>
+    <string name="nav_services">Services</string>
+    <string name="nav_notices">Notices</string>
+    <string name="nav_more">More</string>
+    <string name="action_check_results">CHECK RESULTS</string>
+    <string name="action_apply_online">APPLY ONLINE</string>
+    <string name="action_verify_now">VERIFY NOW</string>
+    <string name="action_track_application">TRACK APPLICATION</string>
+    <string name="action_retry">Retry</string>
+    <string name="offline_banner">Offline mode — showing cached board notices and local data</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_rewarded_ad_unit_id" translatable="false">ca-app-pub-1551769103103459/7723891315</string>
+</resources>

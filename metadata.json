@@ -1,0 +1,6 @@
+{
+  "name": "BISE Sargodha Connect",
+  "description": "Official-style mobile companion for the Board of Intermediate and Secondary Education, Sargodha — results, online services, document verification, application tracking, announcements, and downloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

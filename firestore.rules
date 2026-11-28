@@ -1,0 +1,164 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             (!('mobileNumber' in data) || (data.mobileNumber is string && data.mobileNumber.size() <= 25)) &&
+             data.preferredLanguage is string && data.preferredLanguage in ['en', 'ur'] &&
+             data.notifyResults is bool &&
+             data.notifyAdmissions is bool &&
+             data.notifyDateSheets is bool &&
+             data.notifyRollSlips is bool &&
+             data.notifyPressReleases is bool &&
+             data.notifyTenders is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedNotice(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.noticeId is string && data.noticeId.size() >= 1 && data.noticeId.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 240 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.publishedDate is string && data.publishedDate.size() >= 1 && data.publishedDate.size() <= 40 &&
+             (!('pdfUrl' in data) || (data.pdfUrl is string && data.pdfUrl.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedApplication(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.applicationNumber is string && data.applicationNumber.size() >= 1 && data.applicationNumber.size() <= 60 &&
+             data.serviceType is string && data.serviceType.size() >= 1 && data.serviceType.size() <= 80 &&
+             (!('candidateName' in data) || (data.candidateName is string && data.candidateName.size() <= 100)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'email', 'preferredLanguage',
+                         'notifyResults', 'notifyAdmissions', 'notifyDateSheets',
+                         'notifyRollSlips', 'notifyPressReleases', 'notifyTenders',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'email', 'mobileNumber', 'preferredLanguage',
+                         'notifyResults', 'notifyAdmissions', 'notifyDateSheets',
+                         'notifyRollSlips', 'notifyPressReleases', 'notifyTenders',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName', 'email', 'mobileNumber', 'preferredLanguage',
+                         'notifyResults', 'notifyAdmissions', 'notifyDateSheets',
+                         'notifyRollSlips', 'notifyPressReleases', 'notifyTenders',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /savedNotices/{noticeId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(noticeId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(noticeId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'noticeId', 'title', 'category', 'publishedDate',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'noticeId', 'title', 'category', 'publishedDate',
+                           'pdfUrl', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedNotice(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(noticeId) &&
+                         isValidSavedNotice(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'noticeId', 'title', 'category', 'publishedDate', 'pdfUrl', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noticeId);
+      }
+
+      match /savedApplications/{appRefId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(appRefId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(appRefId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'applicationNumber', 'serviceType',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'applicationNumber', 'serviceType',
+                           'candidateName', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedApplication(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(appRefId) &&
+                         isValidSavedApplication(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'applicationNumber', 'serviceType', 'candidateName', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(appRefId);
+      }
+    }
+  }
+}
